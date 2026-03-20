@@ -9,16 +9,14 @@ This repository presents a collection of tuned single-file Jax algorithms from o
 This repository is organized as follows:
 
 - each algorithm lives in a single implementation file
-- canonical entrypoints live under `rl_starters/algorithms/<env-family>/`
-- the only shared code is limited to wrappers and environment utilities in [`rl_starters/utils.py`]
+- entrypoints are under `rl_starters/algorithms/<env-family>/`
+- the only shared code is limited to wrappers and environment utilities in `rl_starters/utils.py`
 - configs live under `rl_starters/configs/<env-family>/`
 - all logging is done using Hydra and is comparable in `wandb`.
 
-The goal is to keep implementations self-contained, fast (through Jax jitting), and easy to use as starter files.
-
 ## Philosophy
 
-There is no shared trainer package and no shared experimental setup on purpose. I believe large repositories often slow down the chain of thought by having to deal with implementation details and abstraction. This can, of course, be useful for further experimentation and a more industrial setting, however, single-file, already-tuned, extremely fast implementations can be very useful for initial experimentation with raw ideas. This, in turn, requires a lot of maintenance, is prone to bugs, and harder to scale and refactor.
+There is no shared trainer package and no shared experimental setup on purpose. I believe large repositories often slow down the chain of thought by having to deal with implementation details and abstraction. This can, of course, be useful for further experimentation and a more industrial setting, however, single-file, already-tuned, extremely fast implementations can be very useful for initial experimentation with raw ideas. This, in turn, requires a lot of maintenance, is prone to bugs, and harder to scale and refactor. The goal of this repository is to be cloned, have its files deleted, modified, integrated in pipelines, and so on.
 
 Each file follows the same high-level shape, which gives a consistent interface without hiding algorithmic logic:
 
@@ -57,17 +55,42 @@ rl_starters/
   utils.py
 ```
 
+## Supported Algorithms and Environments
+
+| Algorithm | Supported environments | Tuned | Done | Walltime (L40S)
+| --- | --- | --- | --- | --- |
+| `pqn_gymnax.py` | Gymnax discrete environments | Yes | [x] | <5s |
+| `ppo_discrete_gymnax.py` | Gymnax discrete environments | Yes | [x] | <5s |
+| `dqn_gymnax.py` | Gymnax discrete environments | Yes | [x] | <5s |
+| `ppo_brax.py` | All Brax environments | Yes | [x] | 150-200s |
+| `pqn_brax.py` | All Brax environments | [To Do] | [x] | 150-200s |
+| `ppo_atari.py` | All 57 Atari environments | [To Do] | [To Do] | [To Do] |
+| `pqn_atari.py` | All 57 Atari environments | [To Do] | [To Do] |[To Do]  |
+| `ppo_minatar.py` | Gymnax MinAtar environments | [To Do] | [To Do] |[To Do]  |
+| `pqn_minatar.py` | Gymnax MinAtar environments | [To Do] | [To Do] | [To Do] |
+
+
+
+Gymnax discrete environments: Acrobot-v1, CartPole-v1, MountainCar-v0, Asterix-MinAtar, Breakout-MinAtar, Freeway-MinAtar, SpaceInvaders-MinAtar, Catch-bsuite, DeepSea-bsuite, MemoryChain-bsuite, UmbrellaChain-bsuite, DiscountingChain-bsuite, MNISTBandit-bsuite, SimpleBandit-bsuite, FourRooms-misc, Pong-misc.
+
+Note that MinAtar-Gymnax environments are more suited for CNN-based neural networks as in `pqn_minatar.py` and `ppo_minatar.py`.
+
+Brax environments: Ant, Fast, HalfCheetah, Hopper, Humanoid, HumanoidStandup, InvertedDoublePendulum, InvertedPendulum, Pusher, Reacher, Swimmer, Walker2d.
+
+
+
+
+
 ## Setup
 
-This repository is meant to be used with `uv`.
+This repository is meant to be used with `uv`. See [Astral](https://docs.astral.sh/uv/#installation) for more info. To install all dependencies, do:
 
 ```bash
 uv sync
-uv pip install -e .
 ```
 
-`uv sync` installs the locked dependencies, and `uv pip install -e .` installs the local `rl_starters` package in editable mode so direct script execution like `uv run python rl_starters/algorithms/...` works.
-
+If you are on Linux, `jax[cuda]` will automatically be installed. [To Do: separate accelerator environments]
+ 
 If you want to confirm the environment is usable:
 
 ```bash
@@ -76,7 +99,7 @@ uv run python -c "import jax; print(jax.devices())"
 
 ## Running
 
-Use direct entrypoints under `rl_starters/algorithms/`:
+Use the direct entrypoints under `rl_starters/algorithms/`:
 
 ```bash
 uv run python rl_starters/algorithms/gymnax/pqn_gymnax.py
@@ -90,14 +113,13 @@ Hydra overrides are passed on the command line:
 
 ```bash
 uv run python rl_starters/algorithms/gymnax/pqn_gymnax.py ENV_NAME=CartPole-v1 WANDB_MODE=disabled
-uv run python rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py ENV_NAME=CartPole-v1 TOTAL_TIMESTEPS=100000 WANDB_MODE=disabled
-uv run python rl_starters/algorithms/brax/ppo_brax.py ENV_NAME=hopper NUM_ENVS=256 TOTAL_TIMESTEPS=1000000 WANDB_MODE=disabled
-uv run python rl_starters/algorithms/brax/pqn_brax.py ENV_NAME=hopper NUM_ENVS=256 TOTAL_TIMESTEPS=1000000 WANDB_MODE=disabled
+uv run python rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py ENV_NAME=CartPole-v1 TOTAL_TIMESTEPS=100000 
+uv run python rl_starters/algorithms/brax/ppo_brax.py ENV_NAME=hopper NUM_ENVS=256 TOTAL_TIMESTEPS=1000000
 ```
 
 ## W&B Conventions
 
-W&B logging is standardized across the canonical files:
+W&B logging is standardized across the implementations:
 
 - `env/*` for rollout and environment progress
 - `algo/*` for optimization and algorithm-specific values
@@ -120,8 +142,3 @@ Typical environment metrics include:
 - `env/walltime`
 
 Evaluation metrics live under `eval/*`, and algorithm-specific losses and schedules live under `algo/*`.
-
-## To Do:
-- Add Mujoco Playground support for PPO and PQN.
-- Add MinAtar support for PPO and PQN.
-- Add Atari + envpool support for PPO and PQN.
