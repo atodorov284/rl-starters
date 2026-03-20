@@ -1,0 +1,22 @@
+[project]
+name = "rl-starters"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "chex>=0.1.91",
+    "flax>=0.12.5",
+    "gymnax>=0.0.9",
+    "hydra-core>=1.3.2",
+    "jax[cuda]>=0.9.0.1; sys_platform == 'linux'",
+    "jax>=0.9.0.1; sys_platform != 'linux'",
+    "numpy>=2.4.3",
+    "omegaconf>=2.3.0",
+    "optax>=0.2.6",
+    "wandb>=0.25.1",
+    "distrax>=0.1.7",
+    "playground>=0.2.0",
+    "brax>=0.14.2",
+    "flashbax>=0.1.3",
+]
