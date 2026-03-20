@@ -10,14 +10,8 @@ Structure:
 """
 
 from dataclasses import dataclass
-from pathlib import Path
-import sys
 import time
 from typing import Any
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
 
 import chex
 import flax.linen as nn
@@ -165,8 +159,12 @@ def summarize_episode_metrics(
 ) -> dict[str, jax.Array]:
     completed = infos["returned_episode"].astype(jnp.float32)
     done_count = completed.sum()
-    returns = safe_mean((infos["returned_episode_returns"] * completed).sum(), done_count)
-    lengths = safe_mean((infos["returned_episode_lengths"] * completed).sum(), done_count)
+    returns = safe_mean(
+        (infos["returned_episode_returns"] * completed).sum(), done_count
+    )
+    lengths = safe_mean(
+        (infos["returned_episode_lengths"] * completed).sum(), done_count
+    )
     return {
         "returned_episode_returns": returns,
         "returned_episode_lengths": lengths,
@@ -236,7 +234,9 @@ def make_train(
                 q_values,
                 eps,
             )
-            next_obs, next_env_state, reward, done, info = vmap_step(config["NUM_ENVS"])(
+            next_obs, next_env_state, reward, done, info = vmap_step(
+                config["NUM_ENVS"]
+            )(
                 env_rng,
                 env_state,
                 action,
@@ -278,9 +278,8 @@ def make_train(
             delta = lambda_returns - next_q
             lambda_returns = bootstrap + config["GAMMA"] * config["LAMBDA"] * delta
             lambda_returns = (
-                (1.0 - transition.done) * lambda_returns
-                + transition.done * transition.reward
-            )
+                1.0 - transition.done
+            ) * lambda_returns + transition.done * transition.reward
             next_q = jnp.max(transition.q_values, axis=-1)
             return (lambda_returns, next_q), lambda_returns
 
@@ -434,7 +433,9 @@ def make_evaluator(
                 q_values,
                 eps,
             )
-            next_obs, next_env_state, reward, done, _ = vmap_step(config["TEST_NUM_ENVS"])(
+            next_obs, next_env_state, reward, done, _ = vmap_step(
+                config["TEST_NUM_ENVS"]
+            )(
                 env_rng,
                 eval_env_state,
                 action,
@@ -449,8 +450,8 @@ def make_evaluator(
                 eval_returns["running_lengths"] + 1.0,
                 eval_returns["running_lengths"],
             )
-            eval_returns["running_done"] = (
-                eval_returns["running_done"] | done.astype(bool)
+            eval_returns["running_done"] = eval_returns["running_done"] | done.astype(
+                bool
             )
             return (next_obs, next_env_state, eval_rng, eval_returns), None
 
@@ -485,6 +486,10 @@ def flatten_metric_groups(groups: dict[str, dict[str, float]]) -> dict[str, floa
     return flat_metrics
 
 
+def make_wandb_run_name(config: dict[str, Any]) -> str:
+    return f"{config['ALG_NAME']}_{config['ENV_NAME']}"
+
+
 def single_run(config: dict[str, Any]):
     config = prepare_config(config)
     env_context = make_env(config)
@@ -503,7 +508,8 @@ def single_run(config: dict[str, Any]):
     wandb.init(
         entity=config["ENTITY"] or None,
         project=config["PROJECT"],
-        name=config.get("NAME", f"{config['ALG_NAME']}_{config['ENV_NAME']}"),
+        group=config.get("WANDB_GROUP") or None,
+        name=make_wandb_run_name(config),
         tags=[config["ALG_NAME"].upper(), config["ENV_NAME"].upper(), "GYMNAX"],
         config=config,
         mode=config["WANDB_MODE"],
@@ -552,13 +558,7 @@ def single_run(config: dict[str, Any]):
             last_log_time = now
 
             log_step = int(train_metrics["env"]["env_step"])
-            if config.get("WANDB_LOG_ALL_SEEDS", False):
-                wandb_train_metrics = {
-                    f"seed{seed}/{key}": value
-                    for key, value in flatten_metric_groups(train_metrics).items()
-                }
-            else:
-                wandb_train_metrics = flatten_metric_groups(train_metrics)
+            wandb_train_metrics = flatten_metric_groups(train_metrics)
 
             if config["WANDB_MODE"] != "disabled":
                 wandb.log(wandb_train_metrics, step=log_step)
@@ -577,11 +577,6 @@ def single_run(config: dict[str, Any]):
                 wandb_eval_metrics = {
                     f"eval/{key}": value for key, value in eval_metrics.items()
                 }
-                if config.get("WANDB_LOG_ALL_SEEDS", False):
-                    wandb_eval_metrics = {
-                        f"seed{seed}/{key}": value
-                        for key, value in wandb_eval_metrics.items()
-                    }
                 if config["WANDB_MODE"] != "disabled":
                     wandb.log(wandb_eval_metrics, step=log_step)
 
