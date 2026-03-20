@@ -3,21 +3,21 @@ NUM_SEEDS: 1
 SEED: 0
 
 # wandb params
-WANDB_MODE: "online"  # set to online to activate wandb
+WANDB_MODE: "online"
 ENTITY: ""
 PROJECT: "jax-rl-starters"
 WANDB_GROUP: ""
 
 ALG_NAME: "pqn"
 TOTAL_TIMESTEPS: 5e5
-TOTAL_TIMESTEPS_DECAY: 5e5 # will be used for decay functions
-NUM_ENVS: 32 # parallel environments
-NUM_STEPS: 64 # steps per environment in each update
+TOTAL_TIMESTEPS_DECAY: 5e5
+NUM_ENVS: 32
+NUM_STEPS: 64
 EPS_START: 1.
 EPS_FINISH: 0.2
-EPS_DECAY: 0.2 # ratio of total updates
-NUM_MINIBATCHES: 16 # minibatches per epoch
-NUM_EPOCHS: 4 # minibatches per epoch
+EPS_DECAY: 0.2 
+NUM_MINIBATCHES: 16 
+NUM_EPOCHS: 4 
 HIDDEN_SIZE: 256
 NUM_LAYERS: 2
 LR: 0.0001

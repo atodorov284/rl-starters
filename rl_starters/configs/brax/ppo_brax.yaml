@@ -8,7 +8,7 @@ ENTITY: ""
 PROJECT: "jax-rl-starters"
 WANDB_GROUP: ""
 
-ALG_NAME: "ppo_continuous"
+ALG_NAME: "ppo"
 TOTAL_TIMESTEPS: 5e7
 TOTAL_TIMESTEPS_DECAY: 5e7
 NUM_ENVS: 2048
