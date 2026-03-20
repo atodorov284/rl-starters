@@ -57,8 +57,6 @@ rl_starters/
   utils.py
 ```
 
-Run the files under `rl_starters/algorithms/` directly. That is the canonical interface for the repository.
-
 ## Setup
 
 This repository is meant to be used with `uv`.
@@ -107,7 +105,7 @@ W&B logging is standardized across the canonical files:
 
 Run metadata is standardized too:
 
-- `ALG_NAME` is the canonical algorithm name, for example `pqn`, `ppo_discrete`, `dqn`, or `ppo_brax`
+- `ALG_NAME` is the algorithm name, for example `pqn`, or `ppo`.
 - W&B run names are always `ALG_NAME + "_" + ENV_NAME`
 - `WANDB_GROUP` can be set in config to group related runs together
 
@@ -123,14 +121,7 @@ Typical environment metrics include:
 
 Evaluation metrics live under `eval/*`, and algorithm-specific losses and schedules live under `algo/*`.
 
-## Current Status
-
-The canonical single-file pattern is currently used by:
-
-- [`rl_starters/algorithms/gymnax/pqn_gymnax.py`](/Users/atodrv/Documents/PersonalProjects/rl-starters/rl_starters/algorithms/gymnax/pqn_gymnax.py)
-- [`rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py`](/Users/atodrv/Documents/PersonalProjects/rl-starters/rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py)
-- [`rl_starters/algorithms/gymnax/dqn_gymnax.py`](/Users/atodrv/Documents/PersonalProjects/rl-starters/rl_starters/algorithms/gymnax/dqn_gymnax.py)
-- [`rl_starters/algorithms/brax/ppo_brax.py`](/Users/atodrv/Documents/PersonalProjects/rl-starters/rl_starters/algorithms/brax/ppo_brax.py)
-- [`rl_starters/algorithms/brax/pqn_brax.py`](/Users/atodrv/Documents/PersonalProjects/rl-starters/rl_starters/algorithms/brax/pqn_brax.py)
-
-The remaining older files should be migrated to this shape rather than introducing new shared runtime layers.
+## To Do:
+- Add Mujoco Playground support for PPO and PQN.
+- Add MinAtar support for PPO and PQN.
+- Add Atari + envpool support for PPO and PQN.
