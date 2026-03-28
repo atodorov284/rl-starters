@@ -23,6 +23,7 @@ dependencies = [
     "playground>=0.2.0",
     "brax>=0.14.2",
     "flashbax>=0.1.3",
+    "craftax>=1.5.0",
 ]
 
 [tool.hatch.build.targets.wheel]

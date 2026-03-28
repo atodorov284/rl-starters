@@ -1,5 +1,5 @@
 from functools import partial
-from typing import Optional, Tuple, Union
+from typing import Any, Optional, Tuple, Union
 
 import chex
 import jax
@@ -35,6 +35,106 @@ class GymnaxWrapper(object):
     # provide proxy access to regular attributes of wrapped object
     def __getattr__(self, name):
         return getattr(self._env, name)
+
+
+class BatchEnvWrapper(GymnaxWrapper):
+    """Batch reset and step for Gymnax-style environments."""
+
+    def __init__(self, env, num_envs: int):
+        super().__init__(env)
+        self.num_envs = num_envs
+        self.reset_fn = jax.vmap(self._env.reset, in_axes=(0, None))
+        self.step_fn = jax.vmap(self._env.step, in_axes=(0, 0, 0, None))
+
+    @partial(jax.jit, static_argnums=(0,))
+    def reset(self, rng, params=None):
+        rngs = jax.random.split(rng, self.num_envs)
+        return self.reset_fn(rngs, params)
+
+    @partial(jax.jit, static_argnums=(0,))
+    def step(self, rng, state, action, params=None):
+        rngs = jax.random.split(rng, self.num_envs)
+        return self.step_fn(rngs, state, action, params)
+
+
+class OptimisticResetVecEnvWrapper(GymnaxWrapper):
+    """Batch env wrapper that reuses a smaller bank of reset states."""
+
+    def __init__(self, env, num_envs: int, reset_ratio: int):
+        super().__init__(env)
+        self.num_envs = num_envs
+        self.reset_ratio = reset_ratio
+        assert num_envs % reset_ratio == 0, (
+            "Reset ratio must perfectly divide num envs."
+        )
+        self.num_resets = num_envs // reset_ratio
+        self.reset_fn = jax.vmap(self._env.reset, in_axes=(0, None))
+        self.step_fn = jax.vmap(self._env.step, in_axes=(0, 0, 0, None))
+
+    @partial(jax.jit, static_argnums=(0,))
+    def reset(self, rng, params=None):
+        rngs = jax.random.split(rng, self.num_envs)
+        return self.reset_fn(rngs, params)
+
+    @partial(jax.jit, static_argnums=(0,))
+    def step(self, rng, state, action, params=None):
+        step_rng, reset_rng, select_rng = jax.random.split(rng, 3)
+        step_rngs = jax.random.split(step_rng, self.num_envs)
+        obs_st, state_st, reward, done, info = self.step_fn(
+            step_rngs, state, action, params
+        )
+
+        reset_rngs = jax.random.split(reset_rng, self.num_resets)
+        obs_re, state_re = self.reset_fn(reset_rngs, params)
+
+        reset_indexes = jnp.arange(self.num_resets).repeat(self.reset_ratio)
+        env_permutation = jax.random.permutation(select_rng, self.num_envs)
+        done_permutation = done[env_permutation]
+        selected_positions = jnp.where(
+            done_permutation,
+            size=self.num_resets,
+            fill_value=0,
+        )[0]
+        selected_envs = env_permutation[selected_positions]
+        num_done = jnp.minimum(done.astype(jnp.int32).sum(), self.num_resets)
+
+        def _assign_reset_index(i, current_indexes):
+            return jax.lax.cond(
+                i < num_done,
+                lambda idxs: idxs.at[selected_envs[i]].set(i),
+                lambda idxs: idxs,
+                current_indexes,
+            )
+
+        reset_indexes = jax.lax.fori_loop(
+            0,
+            self.num_resets,
+            _assign_reset_index,
+            reset_indexes,
+        )
+
+        obs_re = obs_re[reset_indexes]
+        state_re = jax.tree_util.tree_map(lambda x: x[reset_indexes], state_re)
+
+        def _auto_reset(done_flag, reset_state, step_state, reset_obs, step_obs):
+            next_state = jax.tree_util.tree_map(
+                lambda reset_value, step_value: jnp.where(
+                    done_flag,
+                    reset_value.astype(jnp.result_type(reset_value, step_value)),
+                    step_value.astype(jnp.result_type(reset_value, step_value)),
+                ),
+                reset_state,
+                step_state,
+            )
+            next_obs = jnp.where(
+                done_flag,
+                reset_obs.astype(jnp.result_type(reset_obs, step_obs)),
+                step_obs.astype(jnp.result_type(reset_obs, step_obs)),
+            )
+            return next_obs, next_state
+
+        obs, state = jax.vmap(_auto_reset)(done, state_re, state_st, obs_re, obs_st)
+        return obs, state, reward, done, info
 
 
 class FlattenObservationWrapper(GymnaxWrapper):

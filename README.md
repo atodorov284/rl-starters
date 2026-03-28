@@ -44,6 +44,8 @@ rl_starters/
     brax/
       ppo_brax.py
       pqn_brax.py
+    craftax/
+      pqn_craftax.py
   configs/
     gymnax/
       pqn_gymnax.yaml
@@ -52,6 +54,8 @@ rl_starters/
     brax/
       ppo_brax.yaml
       pqn_brax.yaml
+    craftax/
+      pqn_craftax.yaml
   utils.py
 ```
 
@@ -64,6 +68,7 @@ rl_starters/
 | `dqn_gymnax.py` | Gymnax discrete environments | Yes | [x] | <5s |
 | `ppo_brax.py` | All Brax environments | Yes | [x] | 150-200s |
 | `pqn_brax.py` | All Brax environments | [To Do] | [x] | 150-200s |
+| `pqn_craftax.py` | Craftax symbolic and pixel environments | [To Do] | [x] | [To Do] |
 | `ppo_atari.py` | All 57 Atari environments | [To Do] | [To Do] | [To Do] |
 | `pqn_atari.py` | All 57 Atari environments | [To Do] | [To Do] |[To Do]  |
 | `ppo_minatar.py` | Gymnax MinAtar environments | [To Do] | [To Do] |[To Do]  |
@@ -76,6 +81,8 @@ Gymnax discrete environments: Acrobot-v1, CartPole-v1, MountainCar-v0, Asterix-M
 Note that MinAtar-Gymnax environments are more suited for CNN-based neural networks as in `pqn_minatar.py` and `ppo_minatar.py`.
 
 Brax environments: Ant, Fast, HalfCheetah, Hopper, Humanoid, HumanoidStandup, InvertedDoublePendulum, InvertedPendulum, Pusher, Reacher, Swimmer, Walker2d.
+
+Craftax environments: Craftax-Symbolic-v1, Craftax-Pixels-v1, Craftax-Classic-Symbolic-v1, Craftax-Classic-Pixels-v1.
 
 
 
@@ -107,6 +114,7 @@ uv run python rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py
 uv run python rl_starters/algorithms/gymnax/dqn_gymnax.py
 uv run python rl_starters/algorithms/brax/ppo_brax.py
 uv run python rl_starters/algorithms/brax/pqn_brax.py
+uv run python rl_starters/algorithms/craftax/pqn_craftax.py
 ```
 
 Hydra overrides are passed on the command line:
@@ -115,6 +123,7 @@ Hydra overrides are passed on the command line:
 uv run python rl_starters/algorithms/gymnax/pqn_gymnax.py ENV_NAME=CartPole-v1 WANDB_MODE=disabled
 uv run python rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py ENV_NAME=CartPole-v1 TOTAL_TIMESTEPS=100000 
 uv run python rl_starters/algorithms/brax/ppo_brax.py ENV_NAME=hopper NUM_ENVS=256 TOTAL_TIMESTEPS=1000000
+uv run python rl_starters/algorithms/craftax/pqn_craftax.py ENV_NAME=Craftax-Symbolic-v1 WANDB_MODE=disabled
 ```
 
 ## W&B Conventions
