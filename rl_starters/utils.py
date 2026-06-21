@@ -1,17 +1,13 @@
 from functools import partial
-from typing import Any, Optional, Tuple, Union
+from typing import Optional, Tuple, Union
 
 import chex
 import jax
 import jax.numpy as jnp
 import navix as nx
 import numpy as np
-from brax import envs
-from brax.envs.wrappers.training import AutoResetWrapper, EpisodeWrapper
 from flax import struct
 from gymnax.environments import environment, spaces
-from mujoco_playground import registry
-from mujoco_playground._src.wrapper import wrap_for_brax_training
 
 
 def get_original_state(state):
@@ -232,6 +228,9 @@ class LogWrapper(GymnaxWrapper):
 
 class BraxGymnaxWrapper:
     def __init__(self, env_name, backend="positional"):
+        from brax import envs
+        from brax.envs.wrappers.training import AutoResetWrapper, EpisodeWrapper
+
         env = envs.get_environment(env_name=env_name, backend=backend)
         env = EpisodeWrapper(env, episode_length=1000, action_repeat=1)
         env = AutoResetWrapper(env)
@@ -263,9 +262,12 @@ class BraxGymnaxWrapper:
 
 
 class PlaygroundVecGymnaxWrapper(GymnaxWrapper):
-    def __init__(self, env_name, custom_command=None):
+    def __init__(self, env_name, config_overrides=None, custom_command=None):
+        from mujoco_playground import registry
+        from mujoco_playground._src.wrapper import wrap_for_brax_training
+
         env_config = registry.get_default_config(env_name)
-        env = registry.load(env_name, env_config)
+        env = registry.load(env_name, env_config, config_overrides=config_overrides)
         self.env_config = env_config
         self.action_scale = 1.0  # self.env_config.action_scale
         self.episode_length = self.env_config.episode_length
@@ -275,13 +277,19 @@ class PlaygroundVecGymnaxWrapper(GymnaxWrapper):
         )
         self._env = env
         self.action_size = env.action_size
-        self.observation_size = (env.observation_size,)
+        self.observation_size = env.observation_size
         if isinstance(self._env.observation_size, dict):
             self.privileged_state = True
             print("Env has privileged state.")
         else:
             self.privileged_state = False
         self.custom_command = custom_command  # used for locomotion rendering
+
+    @staticmethod
+    def _shape(observation_size):
+        if isinstance(observation_size, int):
+            return (observation_size,)
+        return tuple(observation_size)
 
     @partial(jax.jit, static_argnums=(0,))
     def reset(self, key, params=None):
@@ -323,19 +331,21 @@ class PlaygroundVecGymnaxWrapper(GymnaxWrapper):
                 "actor": spaces.Box(
                     low=-jnp.inf,
                     high=jnp.inf,
-                    shape=self._env.observation_size["state"],
+                    shape=self._shape(self._env.observation_size["state"]),
                 ),
                 "critic": spaces.Box(
                     low=-jnp.inf,
                     high=jnp.inf,
-                    shape=self._env.observation_size["privileged_state"],
+                    shape=self._shape(
+                        self._env.observation_size["privileged_state"]
+                    ),
                 ),
             }
         else:
             space = spaces.Box(
                 low=-jnp.inf,
                 high=jnp.inf,
-                shape=(self._env.observation_size,),
+                shape=self._shape(self._env.observation_size),
             )
             return {"actor": space, "critic": space}
 

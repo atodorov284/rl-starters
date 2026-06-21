@@ -44,6 +44,8 @@ rl_starters/
     brax/
       ppo_brax.py
       pqn_brax.py
+    mujoco_playground/
+      pqn_mujoco_playground.py
     craftax/
       pqn_craftax.py
     minigrid/
@@ -56,6 +58,10 @@ rl_starters/
     brax/
       ppo_brax.yaml
       pqn_brax.yaml
+    mujoco_playground/
+      dm_control.yaml
+      mjc_locomotion.yaml
+      mjc_manipulation.yaml
     craftax/
       pqn_craftax.yaml
     minigrid/
@@ -72,6 +78,7 @@ rl_starters/
 | `dqn_gymnax.py` | Gymnax discrete environments | Yes | [x] | <5s |
 | `ppo_brax.py` | All Brax environments | Yes | [x] | 150-200s |
 | `pqn_brax.py` | All Brax environments | [To Do] | [x] | 150-200s |
+| `pqn_mujoco_playground.py` | MuJoCo Playground DM Control, locomotion, and manipulation environments | [To Do] | [x] | [To Do] |
 | `pqn_craftax.py` | Craftax symbolic and pixel environments | [To Do] | [x] | [To Do] |
 | `ppo_minigrid.py` | Navix Minigrid environments | Yes | [x] | [To Do] |
 | `ppo_atari.py` | All 57 Atari environments | [To Do] | [To Do] | [To Do] |
@@ -86,6 +93,8 @@ Gymnax discrete environments: Acrobot-v1, CartPole-v1, MountainCar-v0, Asterix-M
 Note that MinAtar-Gymnax environments are more suited for CNN-based neural networks as in `pqn_minatar.py` and `ppo_minatar.py`.
 
 Brax environments: Ant, Fast, HalfCheetah, Hopper, Humanoid, HumanoidStandup, InvertedDoublePendulum, InvertedPendulum, Pusher, Reacher, Swimmer, Walker2d.
+
+MuJoCo Playground environments: configured starter profiles are `dm_control.yaml`, `mjc_locomotion.yaml`, and `mjc_manipulation.yaml`. They use MJX `impl: jax` by default for CPU/GPU portability; CUDA/Warp users can override `ENV_KWARGS.config_overrides.impl=warp`.
 
 Craftax environments: Craftax-Symbolic-v1, Craftax-Pixels-v1, Craftax-Classic-Symbolic-v1, Craftax-Classic-Pixels-v1.
 
@@ -121,6 +130,7 @@ uv run python rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py
 uv run python rl_starters/algorithms/gymnax/dqn_gymnax.py
 uv run python rl_starters/algorithms/brax/ppo_brax.py
 uv run python rl_starters/algorithms/brax/pqn_brax.py
+uv run python rl_starters/algorithms/mujoco_playground/pqn_mujoco_playground.py
 uv run python rl_starters/algorithms/craftax/pqn_craftax.py
 uv run python rl_starters/algorithms/minigrid/ppo_minigrid.py
 ```
@@ -131,6 +141,8 @@ Hydra overrides are passed on the command line:
 uv run python rl_starters/algorithms/gymnax/pqn_gymnax.py ENV_NAME=CartPole-v1 WANDB_MODE=disabled
 uv run python rl_starters/algorithms/gymnax/ppo_discrete_gymnax.py ENV_NAME=CartPole-v1 TOTAL_TIMESTEPS=100000 
 uv run python rl_starters/algorithms/brax/ppo_brax.py ENV_NAME=hopper NUM_ENVS=256 TOTAL_TIMESTEPS=1000000
+uv run python rl_starters/algorithms/mujoco_playground/pqn_mujoco_playground.py --config-name dm_control ENV_NAME=CartpoleBalance WANDB_MODE=disabled
+uv run python rl_starters/algorithms/mujoco_playground/pqn_mujoco_playground.py ENV_NAME=Go1Footstand WANDB_MODE=disabled
 uv run python rl_starters/algorithms/craftax/pqn_craftax.py ENV_NAME=Craftax-Symbolic-v1 WANDB_MODE=disabled
 uv run python rl_starters/algorithms/minigrid/ppo_minigrid.py ENV_NAME=Navix-Empty-5x5-v0 WANDB_MODE=disabled
 ```
