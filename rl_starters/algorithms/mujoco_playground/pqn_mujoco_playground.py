@@ -935,7 +935,7 @@ def single_run(config: dict[str, Any]):
 @hydra.main(
     version_base=None,
     config_path="../../configs/mujoco_playground",
-    config_name="mjc_locomotion",
+    config_name="dm_control",
 )
 def main(config):
     config = OmegaConf.to_container(config, resolve=True)
