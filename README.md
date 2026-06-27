@@ -85,11 +85,11 @@ rl_starters/
 | `pqn_mujoco_playground.py` | MuJoCo Playground DM Control, locomotion, and manipulation environments | Yes | [x] | [To Do] |
 | `pqn_craftax.py` | Craftax symbolic and pixel environments | [To Do] | [x] | [To Do] |
 | `ppo_minigrid.py` | Navix Minigrid environments | Yes | [x] | [To Do] |
+| `ppo_minigrid_continual.py` | Continual Navix Minigrid environments | Yes | [x] | [To Do] |
 | `ppo_atari.py` | All 57 Atari environments | [To Do] | [To Do] | [To Do] |
 | `pqn_atari.py` | All 57 Atari environments | [To Do] | [To Do] |[To Do]  |
 | `ppo_minatar.py` | Gymnax MinAtar environments | [To Do] | [To Do] |[To Do]  |
 | `pqn_minatar.py` | Gymnax MinAtar environments | [To Do] | [x] | [To Do] |
-
 
 
 Gymnax discrete environments: Acrobot-v1, CartPole-v1, MountainCar-v0, Asterix-MinAtar, Breakout-MinAtar, Freeway-MinAtar, SpaceInvaders-MinAtar, Catch-bsuite, DeepSea-bsuite, MemoryChain-bsuite, UmbrellaChain-bsuite, DiscountingChain-bsuite, MNISTBandit-bsuite, SimpleBandit-bsuite, FourRooms-misc, Pong-misc.
@@ -102,8 +102,9 @@ MuJoCo Playground environments: configured starter profiles are `dm_control.yaml
 
 Craftax environments: Craftax-Symbolic-v1, Craftax-Pixels-v1, Craftax-Classic-Symbolic-v1, Craftax-Classic-Pixels-v1.
 
-Minigrid environments: Navix environments such as Navix-Empty-5x5-v0.
+MiniGrid environments: Navix environments such as Navix-Empty-5x5-v0.
 
+Since MiniGrid environments can be made to have the same observation space through `OBSERVATION_MODE: "symbolic_first_person"`, they are useful for fast benchmarking of continual or curriculum learning so only that only a single head is required. In `ppo_minigrid_continual.py`, there is the option to pass the task ID or not, and evaluation also happens on all seen tasks so far.
 
 
 

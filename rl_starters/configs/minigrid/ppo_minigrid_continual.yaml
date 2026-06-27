@@ -1,0 +1,49 @@
+# experiment params
+NUM_SEEDS: 1
+SEED: 0
+
+# wandb params
+WANDB_MODE: "online"
+ENTITY: ""
+PROJECT: "jax-rl-starters"
+WANDB_GROUP: ""
+RUN_NAME: ""
+
+ALG_NAME: "ppo"
+TOTAL_TIMESTEPS_PER_TASK: 1e6
+TOTAL_TIMESTEPS_DECAY: null
+NUM_ENVS: 16
+NUM_STEPS: 128
+NUM_MINIBATCHES: 1
+NUM_EPOCHS: 2
+HIDDEN_SIZE: 64
+NUM_LAYERS: 2
+ACTIVATION: "swish"
+LR: 0.0003
+LR_END: 0.0003
+LR_LINEAR_DECAY: False
+MAX_GRAD_NORM: 1
+GAMMA: 0.95
+GAE_LAMBDA: 0.9
+CLIP_EPS: 0.2
+ENT_COEF: 0.01
+VF_COEF: 0.5
+
+# shared task/env setup
+OBSERVATION_MODE: "symbolic_first_person"
+OBS_RADIUS: 4
+PASS_TASK_ID: False
+ENV_KWARGS: {}
+
+# TASKS can be strings or mappings with per-task env_kwargs.
+TASKS:
+  - "Navix-DoorKey-Random-5x5-v0"
+  - "Navix-DoorKey-Random-6x6-v0"
+  - "Navix-DoorKey-Random-8x8-v0"
+  - "Navix-DoorKey-Random-16x16-v0"
+
+# evaluation
+TEST_DURING_TRAINING: True
+TEST_INTERVAL: 0.001
+TEST_NUM_ENVS: 256
+TEST_NUM_STEPS: null
