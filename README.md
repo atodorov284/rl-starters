@@ -48,6 +48,8 @@ rl_starters/
       pqn_mujoco_playground.py
     craftax/
       pqn_craftax.py
+    minatar/
+      pqn_minatar.py
     minigrid/
       ppo_minigrid.py
   configs/
@@ -64,6 +66,8 @@ rl_starters/
       mjc_manipulation.yaml
     craftax/
       pqn_craftax.yaml
+    minatar/
+      pqn_minatar.yaml
     minigrid/
       ppo_minigrid.yaml
   utils.py
@@ -78,13 +82,13 @@ rl_starters/
 | `dqn_gymnax.py` | Gymnax discrete environments | Yes | [x] | <5s |
 | `ppo_brax.py` | All Brax environments | Yes | [x] | 150-200s |
 | `pqn_brax.py` | All Brax environments | [To Do] | [x] | 150-200s |
-| `pqn_mujoco_playground.py` | MuJoCo Playground DM Control, locomotion, and manipulation environments | [To Do] | [x] | [To Do] |
+| `pqn_mujoco_playground.py` | MuJoCo Playground DM Control, locomotion, and manipulation environments | Yes | [x] | [To Do] |
 | `pqn_craftax.py` | Craftax symbolic and pixel environments | [To Do] | [x] | [To Do] |
 | `ppo_minigrid.py` | Navix Minigrid environments | Yes | [x] | [To Do] |
 | `ppo_atari.py` | All 57 Atari environments | [To Do] | [To Do] | [To Do] |
 | `pqn_atari.py` | All 57 Atari environments | [To Do] | [To Do] |[To Do]  |
 | `ppo_minatar.py` | Gymnax MinAtar environments | [To Do] | [To Do] |[To Do]  |
-| `pqn_minatar.py` | Gymnax MinAtar environments | [To Do] | [To Do] | [To Do] |
+| `pqn_minatar.py` | Gymnax MinAtar environments | [To Do] | [x] | [To Do] |
 
 
 
@@ -99,7 +103,6 @@ MuJoCo Playground environments: configured starter profiles are `dm_control.yaml
 Craftax environments: Craftax-Symbolic-v1, Craftax-Pixels-v1, Craftax-Classic-Symbolic-v1, Craftax-Classic-Pixels-v1.
 
 Minigrid environments: Navix environments such as Navix-Empty-5x5-v0.
-
 
 
 
@@ -132,6 +135,7 @@ uv run python rl_starters/algorithms/brax/ppo_brax.py
 uv run python rl_starters/algorithms/brax/pqn_brax.py
 uv run python rl_starters/algorithms/mujoco_playground/pqn_mujoco_playground.py
 uv run python rl_starters/algorithms/craftax/pqn_craftax.py
+uv run python rl_starters/algorithms/minatar/pqn_minatar.py
 uv run python rl_starters/algorithms/minigrid/ppo_minigrid.py
 ```
 
@@ -144,6 +148,7 @@ uv run python rl_starters/algorithms/brax/ppo_brax.py ENV_NAME=hopper NUM_ENVS=2
 uv run python rl_starters/algorithms/mujoco_playground/pqn_mujoco_playground.py --config-name dm_control ENV_NAME=CartpoleBalance WANDB_MODE=disabled
 uv run python rl_starters/algorithms/mujoco_playground/pqn_mujoco_playground.py ENV_NAME=Go1Footstand WANDB_MODE=disabled
 uv run python rl_starters/algorithms/craftax/pqn_craftax.py ENV_NAME=Craftax-Symbolic-v1 WANDB_MODE=disabled
+uv run python rl_starters/algorithms/minatar/pqn_minatar.py ENV_NAME=Asterix-MinAtar WANDB_MODE=disabled
 uv run python rl_starters/algorithms/minigrid/ppo_minigrid.py ENV_NAME=Navix-Empty-5x5-v0 WANDB_MODE=disabled
 ```
 
