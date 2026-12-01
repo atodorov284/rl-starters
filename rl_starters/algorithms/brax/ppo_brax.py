@@ -79,26 +79,34 @@ def normalize_observation(obs: Any, env_state: Any) -> Any:
 
 
 class ActorCritic(nn.Module):
+    """Separate actor and critic MLPs.
+
+    Top-level param names are prefixed with "actor"/"critic" (plus the actor's
+    "log_std"); `param_group` relies on this to split params between networks.
+    """
+
     action_dim: int
-    hidden_size: int = 256
-    num_layers: int = 2
+    actor_hidden_sizes: tuple[int, ...] = (256, 256)
+    critic_hidden_sizes: tuple[int, ...] = (256, 256)
 
     @nn.compact
     def __call__(self, obs: Any):
         actor_obs, critic_obs = split_actor_critic_obs(obs)
 
         actor_hidden = actor_obs
-        for _ in range(self.num_layers):
+        for i, size in enumerate(self.actor_hidden_sizes):
             actor_hidden = nn.Dense(
-                self.hidden_size,
+                size,
                 kernel_init=orthogonal(np.sqrt(2)),
                 bias_init=constant(0.0),
+                name=f"actor_{i}",
             )(actor_hidden)
             actor_hidden = nn.tanh(actor_hidden)
         actor_mean = nn.Dense(
             self.action_dim,
             kernel_init=orthogonal(0.01),
             bias_init=constant(0.0),
+            name="actor_mean",
         )(actor_hidden)
         actor_log_std = self.param(
             "log_std",
@@ -108,20 +116,44 @@ class ActorCritic(nn.Module):
         pi = distrax.MultivariateNormalDiag(actor_mean, jnp.exp(actor_log_std))
 
         critic_hidden = critic_obs
-        for _ in range(self.num_layers):
+        for i, size in enumerate(self.critic_hidden_sizes):
             critic_hidden = nn.Dense(
-                self.hidden_size,
+                size,
                 kernel_init=orthogonal(np.sqrt(2)),
                 bias_init=constant(0.0),
+                name=f"critic_{i}",
             )(critic_hidden)
             critic_hidden = nn.tanh(critic_hidden)
         value = nn.Dense(
             1,
             kernel_init=orthogonal(1.0),
             bias_init=constant(0.0),
+            name="critic_value",
         )(critic_hidden)
 
         return pi, jnp.squeeze(value, axis=-1)
+
+
+def param_group(name: str) -> str:
+    return "critic" if name.startswith("critic") else "actor"
+
+
+def split_params(params: Any) -> dict[str, dict[str, Any]]:
+    groups = {"actor": {}, "critic": {}}
+    for name, value in params.items():
+        groups[param_group(name)][name] = value
+    return groups
+
+
+def param_labels(params: Any) -> Any:
+    return jax.tree_util.tree_map_with_path(
+        lambda path, _: param_group(path[0].key),
+        params,
+    )
+
+
+def count_params(params: Any) -> int:
+    return int(sum(leaf.size for leaf in jax.tree_util.tree_leaves(params)))
 
 
 class Transition(NamedTuple):
@@ -169,6 +201,15 @@ def prepare_config(config: dict[str, Any]) -> dict[str, Any]:
     assert (config["NUM_STEPS"] * config["NUM_ENVS"]) % config[
         "NUM_MINIBATCHES"
     ] == 0, "NUM_MINIBATCHES must divide NUM_STEPS * NUM_ENVS"
+    default_hidden_sizes = [config.get("HIDDEN_SIZE", 256)] * config.get(
+        "NUM_LAYERS", 2
+    )
+    config["ACTOR_HIDDEN_SIZES"] = tuple(
+        int(size) for size in config.get("ACTOR_HIDDEN_SIZES", default_hidden_sizes)
+    )
+    config["CRITIC_HIDDEN_SIZES"] = tuple(
+        int(size) for size in config.get("CRITIC_HIDDEN_SIZES", default_hidden_sizes)
+    )
     if config.get("TEST_NUM_ENVS") is None:
         config["TEST_NUM_ENVS"] = config["NUM_ENVS"]
     if config.get("TEST_NUM_STEPS") is None:
@@ -221,9 +262,18 @@ def make_optimizer(config: dict[str, Any]):
     learning_rate = (
         lr_scheduler if config.get("LR_LINEAR_DECAY", False) else config["LR"]
     )
-    tx = optax.chain(
-        optax.clip_by_global_norm(config["MAX_GRAD_NORM"]),
-        optax.adam(learning_rate=learning_rate, eps=1e-5),
+
+    # Actor and critic get separate gradient clipping and Adam states, so a
+    # large critic gradient can't eat the actor's share of the clipping budget.
+    def network_tx():
+        return optax.chain(
+            optax.clip_by_global_norm(config["MAX_GRAD_NORM"]),
+            optax.adam(learning_rate=learning_rate, eps=1e-5),
+        )
+
+    tx = optax.multi_transform(
+        {"actor": network_tx(), "critic": network_tx()},
+        param_labels,
     )
     return tx, lr_scheduler
 
@@ -436,6 +486,7 @@ def make_train(
                     grad_steps=inner_state.grad_steps + 1,
                 )
                 policy_loss, value_loss, entropy, approx_kl, clip_fraction = aux
+                grad_groups = split_params(grads)
                 return inner_state, (
                     loss,
                     policy_loss,
@@ -443,7 +494,8 @@ def make_train(
                     entropy,
                     approx_kl,
                     clip_fraction,
-                    optax.global_norm(grads),
+                    optax.global_norm(grad_groups["actor"]),
+                    optax.global_norm(grad_groups["critic"]),
                 )
 
             epoch_state, metrics = jax.lax.scan(
@@ -467,7 +519,8 @@ def make_train(
             entropies,
             approx_kls,
             clip_fractions,
-            grad_norms,
+            actor_grad_norms,
+            critic_grad_norms,
         ) = metric_tensors
         train_state = train_state.replace(n_updates=train_state.n_updates + 1)
 
@@ -485,7 +538,8 @@ def make_train(
             "entropy": entropies.mean(),
             "approx_kl": approx_kls.mean(),
             "clip_fraction": clip_fractions.mean(),
-            "grad_norm": grad_norms.mean(),
+            "actor_grad_norm": actor_grad_norms.mean(),
+            "critic_grad_norm": critic_grad_norms.mean(),
             "grad_steps": train_state.grad_steps,
             "lr": current_lr(train_state.grad_steps),
             "action_std": jnp.exp(train_state.params["log_std"]).mean(),
@@ -594,8 +648,19 @@ def single_run(config: dict[str, Any]):
     env_context = make_env(config)
     network = ActorCritic(
         action_dim=env_context.action_dim,
-        hidden_size=config.get("HIDDEN_SIZE", 256),
-        num_layers=config.get("NUM_LAYERS", 2),
+        actor_hidden_sizes=config["ACTOR_HIDDEN_SIZES"],
+        critic_hidden_sizes=config["CRITIC_HIDDEN_SIZES"],
+    )
+    param_groups = split_params(
+        make_train_state(
+            config, network, env_context.obs_shape, jax.random.PRNGKey(0)
+        ).params
+    )
+    config["ACTOR_PARAMS"] = count_params(param_groups["actor"])
+    config["CRITIC_PARAMS"] = count_params(param_groups["critic"])
+    print(
+        f"Actor params: {config['ACTOR_PARAMS']}, "
+        f"critic params: {config['CRITIC_PARAMS']}"
     )
     init_exploration, train_update = make_train(config, env_context, network)
     evaluator = make_evaluator(config, env_context, network)
