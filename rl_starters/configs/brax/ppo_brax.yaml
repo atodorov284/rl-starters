@@ -5,8 +5,8 @@ SEED: 0
 # wandb params
 WANDB_MODE: "online"
 ENTITY: ""
-PROJECT: "jax-rl-starters"
-WANDB_GROUP: ""
+PROJECT: "actor-critic-asymmetry"
+WANDB_GROUP: "actor-critic-asymmetry-official"
 
 ALG_NAME: "ppo"
 TOTAL_TIMESTEPS: 5e7
