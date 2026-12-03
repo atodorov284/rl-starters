@@ -640,7 +640,11 @@ def flatten_metric_groups(groups: dict[str, dict[str, float]]) -> dict[str, floa
 
 
 def make_wandb_run_name(config: dict[str, Any]) -> str:
-    return f"{config['ALG_NAME']}_{config['ENV_NAME']}"
+    if config.get("RUN_NAME"):
+        return config["RUN_NAME"]
+    actor = "x".join(str(s) for s in config["ACTOR_HIDDEN_SIZES"])
+    critic = "x".join(str(s) for s in config["CRITIC_HIDDEN_SIZES"])
+    return f"{config['ALG_NAME']}_{config['ENV_NAME']}_a{actor}_c{critic}"
 
 
 def single_run(config: dict[str, Any]):

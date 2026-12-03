@@ -7,6 +7,7 @@ WANDB_MODE: "online"
 ENTITY: ""
 PROJECT: "actor-critic-asymmetry"
 WANDB_GROUP: "actor-critic-asymmetry-official"
+RUN_NAME: ""
 
 ALG_NAME: "ppo"
 TOTAL_TIMESTEPS: 5e7
