@@ -1,3 +1,5 @@
+See [Haukur's notes](./haukurs_notes/index.md) for the project notes.
+
 ## Tuned, single-file RL starter files
 
 This repository presents a collection of tuned single-file Jax algorithms from other popular repositories with a common interface. In particular, much of the inspiration has been taken from the following libraries, and full credit goes to them. The only contribution of this repository is unifying these already existing codebases in a common interface.

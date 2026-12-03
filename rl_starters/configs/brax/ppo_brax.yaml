@@ -4,9 +4,10 @@ SEED: 0
 
 # wandb params
 WANDB_MODE: "online"
-ENTITY: ""
-PROJECT: "jax-rl-starters"
-WANDB_GROUP: ""
+ENTITY: "actor-critic-asymmetry-official"
+PROJECT: "actor-critic-asymmetry"
+WANDB_GROUP: "actor-critic-asymmetry-official"
+RUN_NAME: ""
 
 ALG_NAME: "ppo"
 TOTAL_TIMESTEPS: 5e7
@@ -15,8 +16,8 @@ NUM_ENVS: 2048
 NUM_STEPS: 10
 NUM_MINIBATCHES: 32
 NUM_EPOCHS: 4
-HIDDEN_SIZE: 256
-NUM_LAYERS: 2
+ACTOR_HIDDEN_SIZES: [256, 256]
+CRITIC_HIDDEN_SIZES: [256, 256]
 LR: 3e-4
 LR_END: 0.0
 LR_LINEAR_DECAY: False
