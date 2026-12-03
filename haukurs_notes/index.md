@@ -92,12 +92,15 @@ so this leads to the question, of *why*?
 ### Honey, I shrunk the Actor
 
 - https://arxiv.org/abs/2102.11893, [honey_i_shrunk_the_actor.pdf](./reading_material/honey_i_shrunk_the_actor.pdf)
+
 ### Optimistic Critics Can Empower Small Actors
 
 - https://arxiv.org/abs/2506.01016,  [optimistic_critics_can_empover_small_actors.pdf](./reading_material/optimistic_critics_can_empover_small_actors.pdf)
+
 ### Studying the Interplay Between the Actor and Critic Representations
 
 - https://arxiv.org/abs/2503.06343, [studying_the_interplay.pdf](./reading_material/studying_the_interplay.pdf)
+
 ### Bigger, Regularized, Optimistic:
 
 - https://arxiv.org/abs/2405.16158,  [bigger_regularized_optimistic.pdf](./reading_material/bigger_regularized_optimistic.pdf)
