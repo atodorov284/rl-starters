@@ -38,7 +38,7 @@ METHOD
   CLIP_EPS 0.2, 5e7 timesteps), same env.
 - Dependent variables: eval return (final and learning curve), plus critic value loss and grad norms.
 - Seeds: only 1 seed, seed=0 for all runs. This is just for quick testing, but can't rule out random error.
-- Script: actor-critic-assymetry/run.sh, wandb project actor-critic-asymmetry, run names
+- Script: actor-critic-assymetry/asym_width_hopper.sh, wandb project actor-critic-asymmetry, run names
   ppo_<env>_a<actor>_c<critic>.
 
 CONTROLS AND CONFOUNDS
@@ -94,12 +94,12 @@ NEXT
 - DONE: checked critic grad norm vs MAX_GRAD_NORM (critic never clipped)
 - wandb: group runs per sweep/experiment, not just by project. WANDB_GROUP is currently one fixed value
   ("actor-critic-asymmetry-official") for everything, so different sweeps get mixed together. Set a distinct
-  WANDB_GROUP per sweep (e.g. in run.sh) so seeds and configs from one experiment can be compared cleanly.
+  WANDB_GROUP per sweep (e.g. in the experiment script) so seeds and configs from one experiment can be compared cleanly.
 
 ---
 SETUP NOTES (engineering, not results)
 - wandb run names were hardcoded to {ALG_NAME}_{ENV_NAME}. Now include sizes; override with RUN_NAME=...
-- run.sh uses `set -e` (stops the sweep on failure or Ctrl+C) and `unset LD_LIBRARY_PATH`.
+- asym_width_hopper.sh uses `set -e` (stops the sweep on failure or Ctrl+C) and `unset LD_LIBRARY_PATH`.
 - WSL gotcha: LD_LIBRARY_PATH=/usr/local/cuda-12.2/lib64 shadows jax[cuda]'s bundled CUDA libs
   ("Unable to load cuSPARSE ... Falling back to cpu"). The "kernel mode driver version X.Y.Z"
   errors are harmless WSL noise.
