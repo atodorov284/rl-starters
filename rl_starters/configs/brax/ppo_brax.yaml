@@ -4,7 +4,7 @@ SEED: 0
 
 # wandb params
 WANDB_MODE: "online"
-ENTITY: ""
+ENTITY: "actor-critic-asymmetry-official"
 PROJECT: "actor-critic-asymmetry"
 WANDB_GROUP: "actor-critic-asymmetry-official"
 RUN_NAME: ""
