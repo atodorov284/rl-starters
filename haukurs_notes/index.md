@@ -2,6 +2,18 @@
 
 [README.md](../README.md)
 
+Slides:
+- https://docs.google.com/presentation/d/195B-6RMDe0bszrxz4_VjYafSwCJbyZOOpXTSwGDr8nY/edit?usp=sharing
+
+Report:
+- https://www.overleaf.com/project/6b118771b1ff208b2aa85d24
+
+Repo:
+- https://github.com/ponderingpenguins/actor-critic-asymmetry-official
+
+Kanban board:
+- https://github.com/orgs/ponderingpenguins/projects/3/views/1
+
 ## Preliminary readings/resources:
 
 - [bigger_regularized_optimistic.pdf](./reading_material/bigger_regularized_optimistic.pdf)
