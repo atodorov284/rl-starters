@@ -2,6 +2,20 @@
 
 [README.md](../README.md)
 
+[Dev notes](./devlog.md)
+
+## Why we keep lab notebooks
+
+Experiments get run fast and forgotten faster. A short, dated entry per experiment means that:
+
+- we can reproduce a run weeks later (what changed, which seeds, which script),
+- writing the hypothesis *before* looking at results keeps us honest about what we expected,
+- negative and inconclusive results don't get lost, so nobody reruns them by accident,
+- teammates and the final report can pull from one record instead of memory and wandb archaeology.
+
+Everyone keeps their own labbook (mine: [devlog.md](./devlog.md)) using the [template](./labbook_template.md),
+which is based on my 03.12.2026 entry. Background reading: [The Lab Book](https://locallyoptimistic.com/post/the-lab-book/).
+
 Slides:
 - https://docs.google.com/presentation/d/195B-6RMDe0bszrxz4_VjYafSwCJbyZOOpXTSwGDr8nY/edit?usp=sharing
 
